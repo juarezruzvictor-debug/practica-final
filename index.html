@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tienda de Ratones Gaming</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Nunito:wght@300;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Nunito', sans-serif;
+      background: url('https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?q=80&w=1920') no-repeat center/cover fixed;
+      color: #fff;
+    }
+    header {
+      background: rgba(0, 0, 0, 0.85);
+      padding: 25px;
+      text-align: center;
+      color: cyan;
+      font-family: 'Orbitron', sans-serif;
+      box-shadow: 0 4px 12px rgba(0, 255, 255, 0.4);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2.8rem;
+    }
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 30px;
+      background: rgba(0,0,0,0.75);
+      border-radius: 14px;
+      margin-top: 40px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+    }
+    .card {
+      background: #111;
+      border-radius: 14px;
+      padding: 15px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,255,255,0.25);
+      transition: 0.3s;
+    }
+    .card:hover {
+      transform: scale(1.05);
+    }
+    .card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    button {
+      background: cyan;
+      color: black;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 10px;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #77ffff;
+    }
+    #carrito {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 350px;
+      height: 100vh;
+      background: #000;
+      color: white;
+      box-shadow: -4px 0 12px rgba(0,255,255,0.4);
+      padding: 20px;
+      transform: translateX(100%);
+      transition: 0.3s;
+      overflow-y: auto;
+      z-index: 999;
+    }
+    #carrito.visible {
+      transform: translateX(0);
+    }
+    .item-carrito {
+      border-bottom: 1px solid #444;
+      padding: 10px 0;
+    }
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      padding: 20px;
+      background: rgba(0,0,0,0.8);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🐭🔥 Tienda de Ratones Gaming</h1>
+  <button onclick="toggleCarrito()">🛒 Ver Carrito</button>
+</header>
+
+<div class="container">
+  <h2 style="text-align:center;font-family:'Orbitron',cursive;font-size:2rem;margin-bottom:20px;">Ratones Gamers de Alto Rendimiento</h2>
+  <div class="grid" id="productos"></div>
+</div>
+
+<div id="carrito">
+  <h2>🛍 Tu Carrito</h2>
+  <div id="listaCarrito"></div>
+  <h3>Total: <span id="total">0</span> €</h3>
+  <button onclick="finalizarCompra()">Finalizar Compra</button>
+</div>
+
+<footer>
+  © 2025 Tienda Gaming — Precisión y Velocidad
+</footer>
+
+<script>
+const productos = [
+  { id: 1, nombre: "Logitech G502 Hero", precio: 69.99, img: "https://tse4.mm.bing.net/th/id/OIP.sxB31a4kSjs8tx-4R-uMFQHaNL?cb=ucfimg2&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3" },
+  { id: 2, nombre: "Razer DeathAdder V2", precio: 59.00, img: "https://m.media-amazon.com/images/I/61doJ9AKCPL._AC_SX679_.jpg" },
+  { id: 3, nombre: "SteelSeries Rival 600", precio: 89.99, img: "https://tse3.mm.bing.net/th/id/OIP.1ErsOKs7JAliR_zAvYjFzQHaEK?cb=ucfimg2&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3" },
+  { id: 4, nombre: "Corsair Harpoon RGB Wireless", precio: 49.99, img: "https://tse4.mm.bing.net/th/id/OIP.5Q-rPEDlguMTRxmPes5GYAHaEK?cb=ucfimg2&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3" },
+];
+
+let carrito = [];
+
+function cargarProductos() {
+  const cont = document.getElementById("productos");
+  productos.forEach(p => {
+    cont.innerHTML += `
+      <div class='card'>
+        <img src="${p.img}" alt="${p.nombre}">
+        <h3>${p.nombre}</h3>
+        <p><strong>${p.precio} €</strong></p>
+        <button onclick='agregar(${JSON.stringify(p)})'>Añadir al carrito</button>
+      </div>`;
+  });
+}
+
+function agregar(p) {
+  carrito.push(p);
+  actualizarCarrito();
+}
+
+function actualizarCarrito() {
+  const lista = document.getElementById("listaCarrito");
+  lista.innerHTML = "";
+  let total = 0;
+
+  carrito.forEach(item => {
+    lista.innerHTML += `
+      <div class='item-carrito'>
+        <strong>${item.nombre}</strong> — ${item.precio} €
+      </div>`;
+    total += item.precio;
+  });
+
+  document.getElementById("total").innerText = total.toFixed(2);
+}
+
+function toggleCarrito() {
+  document.getElementById("carrito").classList.toggle("visible");
+}
+
+function finalizarCompra() {
+  if (carrito.length === 0) {
+    alert("Tu carrito está vacío ");
+    return;
+  }
+  alert(" ¡Compra realizada con éxito! Gracias por confiar en nosotros.");
+  carrito = [];
+  actualizarCarrito();
+}
+
+cargarProductos();
+</script>
+
+</body>
+</html>
